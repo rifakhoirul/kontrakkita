@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=1">
+  <link rel="stylesheet" href="css/styles.css?v=2">
 </head>
 <body>
   <header id="app-header">
@@ -28,15 +28,86 @@
 
     <section class="card">
       <h2>Form Cek Kontrak</h2>
-      <p class="sub">Fitur simulasi penuh akan hadir di pembaruan berikutnya. Kerangka halaman sudah siap.</p>
       <div class="mode-switcher" role="tablist" aria-label="Jenis kontrak">
-        <button type="button" id="mode-pkwt" class="active">PKWT</button>
-        <button type="button" id="mode-pkwtt">PKWTT</button>
+        <button type="button" id="mode-pkwt" class="active" aria-pressed="true">PKWT</button>
+        <button type="button" id="mode-pkwtt" aria-pressed="false">PKWTT</button>
+      </div>
+
+      <div class="form-field">
+        <label for="input-base-salary">Gaji Pokok (Rp)</label>
+        <input type="text" id="input-base-salary" inputmode="numeric" placeholder="Contoh: 5000000">
       </div>
       <div class="form-field">
-        <label for="input-gaji">Gaji Pokok + Tunjangan Tetap (Rp)</label>
-        <input type="text" id="input-gaji" inputmode="numeric" placeholder="Contoh: 6500000">
+        <label for="input-fixed-allowance">Tunjangan Tetap (Rp)</label>
+        <input type="text" id="input-fixed-allowance" inputmode="numeric" placeholder="Contoh: 500000">
       </div>
+
+      <div id="group-pkwt-fields">
+        <div class="form-field">
+          <label for="input-contract-months">Durasi Kontrak Saat Ini (bulan)</label>
+          <input type="text" id="input-contract-months" inputmode="numeric" placeholder="Contoh: 12">
+        </div>
+        <div class="form-field">
+          <label for="input-prior-months">Total Bulan Kontrak Sebelumnya</label>
+          <input type="text" id="input-prior-months" inputmode="numeric" placeholder="Contoh: 12">
+        </div>
+        <div class="form-field">
+          <label for="input-remaining-months">Sisa Bulan Kontrak</label>
+          <input type="text" id="input-remaining-months" inputmode="numeric" placeholder="Contoh: 8">
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="input-stated-penalty">Penalti Resign di Draft Kontrak (Rp)</label>
+        <input type="text" id="input-stated-penalty" inputmode="numeric" placeholder="Contoh: 10000000">
+      </div>
+      <div class="form-field">
+        <label for="input-notice-days">Notice Period (hari)</label>
+        <input type="text" id="input-notice-days" inputmode="numeric" placeholder="Contoh: 30">
+      </div>
+
+      <label class="checkbox-wrapper toggle-row" for="toggle-probation">
+        <input type="checkbox" id="toggle-probation">
+        <span class="toggle-label">Ada klausul masa percobaan</span>
+      </label>
+      <div class="form-field toggle-subfield" id="field-probation-months" hidden>
+        <label for="input-probation-months">Masa Percobaan (bulan)</label>
+        <input type="text" id="input-probation-months" inputmode="numeric" placeholder="Contoh: 3">
+      </div>
+
+      <label class="checkbox-wrapper toggle-row" for="toggle-non-compete">
+        <input type="checkbox" id="toggle-non-compete">
+        <span class="toggle-label">Ada klausul non-kompetisi / tidak boleh ke kompetitor</span>
+      </label>
+      <div class="form-field toggle-subfield" id="field-non-compete-months" hidden>
+        <label for="input-non-compete-months">Durasi Non-Kompetisi (bulan)</label>
+        <input type="text" id="input-non-compete-months" inputmode="numeric" placeholder="Contoh: 6">
+      </div>
+
+      <label class="checkbox-wrapper toggle-row" for="toggle-diploma-retention">
+        <input type="checkbox" id="toggle-diploma-retention">
+        <span class="toggle-label">Perusahaan menahan ijazah asli</span>
+      </label>
+
+      <label class="checkbox-wrapper toggle-row" for="toggle-allin-overtime">
+        <input type="checkbox" id="toggle-allin-overtime">
+        <span class="toggle-label">Upah lembur all-in tanpa rincian</span>
+      </label>
+    </section>
+
+    <section class="card" id="result-card">
+      <h2>Hasil Audit Risiko</h2>
+      <div class="risk-summary">
+        <span class="money-value" id="result-risk-score">0/100</span>
+        <span class="pill" id="result-risk-badge" data-level="AMAN">AMAN</span>
+      </div>
+      <div id="result-redflag-list" class="redflag-list"></div>
+      <div id="result-financial-breakdown" class="breakdown-list"></div>
+      <div class="action-row">
+        <button type="button" id="btn-copy-summary">Salin Ringkasan</button>
+        <button type="button" id="btn-reset-form">Reset Form</button>
+      </div>
+      <a class="cta-analyzer" href="contract-analyzer.html">Punya file PDF kontrak? Bedah dengan AI &rarr;</a>
     </section>
   </main>
 
@@ -56,5 +127,8 @@
       <a href="https://cvkita.id">CVKita.id</a>
     </div>
   </footer>
+
+  <script src="js/kontrak-engine.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
 </body>
 </html>
