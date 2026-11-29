@@ -95,11 +95,11 @@ test.describe('KT-001 scaffold smoke', () => {
     }
   });
 
-  test('cache-bust ?v=2 pada css/styles.css semua halaman', async ({ page }) => {
+  test('cache-bust ?v=3 pada css/styles.css semua halaman', async ({ page }) => {
     for (const p of PAGES) {
       await page.goto(`/${p.file}`, { waitUntil: 'load' });
       const href = await page.locator('link[rel="stylesheet"][href*="css/styles.css"]').getAttribute('href');
-      expect(href, `cache-bust di ${p.file}`).toContain('?v=2');
+      expect(href, `cache-bust di ${p.file}`).toContain('?v=3');
     }
   });
 });

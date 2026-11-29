@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=1">
+  <link rel="stylesheet" href="css/styles.css?v=3">
 </head>
 <body>
   <header id="app-header">
@@ -23,31 +23,72 @@
   <main id="main-container">
     <section class="card hero-card">
       <h1>AI Bedah Kontrak PDF</h1>
-      <p class="sub">Unggah draft kontrak kerja (maks 5 MB). PDF dibaca 100% lokal di browser dengan PDF.js — tanpa upload berkas biner.</p>
+      <p class="sub">Unggah draft kontrak kerja (maks 5&nbsp;MB). PDF dibaca 100% lokal di browser dengan PDF.js — tanpa upload berkas biner, tanpa penyimpanan teks.</p>
     </section>
 
     <section class="card">
-      <div id="pdf-dropzone">
+      <div id="pdf-dropzone" tabindex="0" role="button" aria-label="Unggah PDF kontrak kerja">
         <strong>Letakkan PDF kontrak kerja di sini</strong>
         <span class="sub">atau klik untuk memilih berkas (maks 5 MB)</span>
-        <input type="file" id="input-pdf" accept="application/pdf" aria-label="Pilih berkas PDF kontrak">
+        <input type="file" id="input-pdf-file" accept="application/pdf,.pdf" aria-label="Pilih berkas PDF kontrak">
+        <label for="input-pdf-file" class="sr-only">Pilih berkas PDF kontrak</label>
       </div>
+
       <div class="form-field" style="margin-top: 14px;">
-        <label for="input-context">Konteks singkat (min. 30 karakter)</label>
-        <input type="text" id="input-context" placeholder="Contoh: fresh graduate, diwajibkan ikatan dinas 2 tahun">
+        <label for="textarea-contract-text">Teks kontrak kerja</label>
+        <textarea id="textarea-contract-text" rows="7" placeholder="Contoh pasal: Pasal 4 — Karyawan wajib membayar denda Rp 10.000.000 apabila keluar sebelum masa kontrak berakhir..."></textarea>
       </div>
-      <label class="checkbox-wrapper" for="input-pdp-consent">
-        <input type="checkbox" id="input-pdp-consent">
-        <span>Saya setuju teks kontrak diproses AI sesuai UU PDP dan telah menyamarkan data pribadi (NIK, email, nomor HP, NPWP).</span>
+
+      <div class="action-row" style="margin-top: 10px;">
+        <button type="button" class="btn-secondary" id="btn-mask-pii">Samarkan Data Pribadi (PII)</button>
+      </div>
+
+      <label class="toggle-row pdp-consent" for="checkbox-pdp-consent">
+        <input type="checkbox" id="checkbox-pdp-consent">
+        <span class="toggle-subfield">Saya setuju teks kontrak dikirim terenkripsi sesaat ke AI untuk dianalisis sesuai UU PDP, <strong>tidak disimpan di server atau database</strong>, dan saya sudah menyamarkan data pribadi bila perlu.</span>
       </label>
-      <button type="button" class="btn-primary" id="btn-analyze" disabled>Ajak AI Bedah Kontrak</button>
+
+      <div class="action-row">
+        <button type="button" class="btn-primary" id="btn-run-teaser" disabled>Cek 3 Red Flag Gratis</button>
+        <button type="button" class="btn-primary" id="btn-run-pro" disabled>Audit Penuh &amp; Skrip Revisi HR (Pro)</button>
+      </div>
+
+      <div id="teaser-result-card" class="result-card" hidden>
+        <h2>Hasil Teaser (Gratis)</h2>
+        <div id="teaser-result-body"></div>
+      </div>
+
+      <div id="pro-result-card" class="result-card" hidden>
+        <h2>Hasil Audit Penuh (Pro)</h2>
+        <div id="pro-result-body"></div>
+      </div>
+    </section>
+
+    <section class="card" id="paywall-card" tabindex="-1">
+      <h2>Pro: Audit Penuh &amp; Skrip Revisi</h2>
+      <div class="paywall-price"><span class="money-value">Rp&nbsp;29.000</span><span class="paywall-note">sekali bayar — 5 kuota audit, tanpa langganan</span></div>
+      <ul class="pro-benefits">
+        <li>Bedah seluruh klausul berisiko, bukan hanya 3 red flag</li>
+        <li>Skrip revisi siap kirim ke HR (bahasa formal)</li>
+        <li>Referensi pasal PP 35/2021 per temuan</li>
+        <li>Simulasi nilai finansial klausul penalti/ijazah</li>
+      </ul>
+      <div class="form-field">
+        <label for="input-license-code">Punya kode lisensi?</label>
+        <input type="text" id="input-license-code" placeholder="KT-XXXX-XXXX" autocomplete="off">
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn-secondary" id="btn-activate-license">Aktifkan Lisensi</button>
+        <button type="button" class="btn-secondary" id="btn-buy-pro">Beli Pro — Rp 29.000</button>
+      </div>
+      <span id="license-quota-badge" class="pill pill-INFO" hidden></span>
     </section>
   </main>
 
   <footer id="app-footer">
     <div id="privacy-ai-notice" role="note">
       <strong>Teks Dikirim Terenkripsi Sesaat &amp; Tidak Disimpan.</strong>
-      <span>Teks kontrak dikirim terenkripsi ke engine AI untuk dianalisis dan tidak disimpan di server atau database. Imbauan: samarkan dulu NIK, nama, dan nama perusahaan sebelum mengirim.</span>
+      <span>Analisis AI bersifat edukatif berdasarkan PP 35/2021 &amp; UU Ketenagakerjaan — bukan nasihat hukum resmi. Teks kontrak dikirim terenkripsi sesaat ke engine AI dan tidak disimpan di server atau database. Imbauan: gunakan tombol "Samarkan Data Pribadi (PII)" sebelum mengirim.</span>
     </div>
     <div class="footer-links">
       <a href="privacy.html">Privasi (UU PDP)</a>
@@ -60,5 +101,7 @@
       <a href="https://cvkita.id">CVKita.id</a>
     </div>
   </footer>
+
+  <script src="js/analyzer.js?v=1"></script>
 </body>
 </html>
