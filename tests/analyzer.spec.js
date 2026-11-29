@@ -27,6 +27,10 @@ async function setupMocks(page) {
       redFlagsPreview: ['Masa percobaan melebihi 3 bulan', 'Penalti keluar dini tidak proporsional', 'Ijazah ditahan perusahaan', 'Klausul ikatan dinas tidak jelas'],
     }),
   }));
+  await page.route('**/api/kt/license-status', (route) => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ valid: true, quotaRemaining: 4 }),
+  }));
   await page.route('**/api/kt/analyze-contract', (route) => route.fulfill({
     status: 200, contentType: 'application/json',
     body: JSON.stringify({ safetyScore: 41, summary: '4 klausul berisiko tinggi ditemukan.', remainingQuota: 4 }),

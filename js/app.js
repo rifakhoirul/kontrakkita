@@ -139,6 +139,26 @@
   }
 
   var lastResult = { summaryText: '' };
+  var booted = false;
+
+  // KT-007: trackEvent ringan (tanpa PII, tanpa teks kontrak/gaji, 0 KV write)
+  function trackEvent(name, props) {
+    try {
+      var SAFE_KEYS = ['source', 'mode', 'valid', 'remaining'];
+      var clean = {};
+      SAFE_KEYS.forEach(function (k) {
+        if (props && props[k] !== undefined && typeof props[k] !== 'object') clean[k] = props[k];
+      });
+      var ev = { event: String(name), ts: Date.now(), props: clean };
+      if (!Array.isArray(window.__ktEvents)) window.__ktEvents = [];
+      window.__ktEvents.push(ev);
+      if (typeof window.gtag === 'function') { try { window.gtag('event', name, clean); } catch (e2) { /* abaikan */ } }
+      if (typeof window.plausible === 'function') { try { window.plausible(name, { props: clean }); } catch (e3) { /* abaikan */ } }
+      return ev;
+    } catch (e) {
+      return null;
+    }
+  }
 
   function compute(skipSave) {
     var input = collectFormInput();
@@ -147,6 +167,9 @@
     renderRiskResult(result);
     if (!skipSave) {
       try { LS.setItem(STORAGE_KEY, JSON.stringify(input)); } catch (e) { /* storage penuh */ }
+    }
+    if (booted && !skipSave) {
+      trackEvent('contract_checked', { source: 'checker' });
     }
     return result;
   }
@@ -227,7 +250,20 @@
 
   function init() {
     $('mode-pkwt').addEventListener('click', function () { setMode('PKWT'); applyVisibility(); compute(); });
-    $('mode-pkwtt').addEventListener('click', function () { setMode('PKWTT'); applyVisibility(); compute(); });
+    $('mode-pkwtt').addEventListener('click', function () {
+      setMode('PKWTT'); applyVisibility(); compute();
+      trackEvent('mode_switched_pkwtt', { mode: 'PKWTT' });
+    });
+
+    var penaltyInput = $('input-stated-penalty');
+    if (penaltyInput) {
+      penaltyInput.addEventListener('input', function () {
+        var n = parseInt(String(penaltyInput.value).replace(/[^0-9]/g, ''), 10);
+        if (!isNaN(n) && n > 0) {
+          trackEvent('penalty_simulated', { source: 'checker' });
+        }
+      });
+    }
 
     FIELD_IDS.forEach(function (id) {
       $(id).addEventListener('input', function (e) {
@@ -246,6 +282,7 @@
     restoreFromStorage();
     applyVisibility();
     compute();
+    booted = true;
   }
 
   if (document.readyState === 'loading') {
@@ -261,6 +298,7 @@
     copySummaryToClipboard: copySummaryToClipboard,
     resetFormToDefault: resetFormToDefault,
     compute: compute,
+    trackEvent: trackEvent,
     STORAGE_KEY: STORAGE_KEY
   };
 })();

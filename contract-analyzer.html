@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=3">
+  <link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
   <header id="app-header">
@@ -74,6 +74,10 @@
         <li>Simulasi nilai finansial klausul penalti/ijazah</li>
       </ul>
       <div class="form-field">
+        <label for="input-buyer-email">Email untuk pengiriman kode lisensi</label>
+        <input type="email" id="input-buyer-email" placeholder="nama@email.com" autocomplete="email" inputmode="email">
+      </div>
+      <div class="form-field">
         <label for="input-license-code">Punya kode lisensi?</label>
         <input type="text" id="input-license-code" placeholder="KT-XXXX-XXXX" autocomplete="off">
       </div>
@@ -102,6 +106,6 @@
     </div>
   </footer>
 
-  <script src="js/analyzer.js?v=1"></script>
+  <script src="js/analyzer.js?v=2"></script>
 </body>
 </html>

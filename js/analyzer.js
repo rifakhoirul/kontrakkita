@@ -25,6 +25,28 @@
   var MAX_PDF_BYTES = 5 * 1024 * 1024;
   var MIN_TEXT_LEN = 30;
   var LICENSE_RE = /^KT-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var KT_QUOTA_MAX = 5;
+
+  // ---------- KT-007: trackEvent ringan (0 KV write, 0 network ke Worker, tanpa PII) ----------
+  function trackEvent(name, props) {
+    try {
+      // Whitelist ketat: hanya props aman, buang kunci berisiko PII.
+      var SAFE_KEYS = ['source', 'mode', 'valid', 'remaining'];
+      var clean = {};
+      SAFE_KEYS.forEach(function (k) {
+        if (props && props[k] !== undefined && typeof props[k] !== 'object') clean[k] = props[k];
+      });
+      var ev = { event: String(name), ts: Date.now(), props: clean };
+      if (!Array.isArray(root.__ktEvents)) root.__ktEvents = [];
+      root.__ktEvents.push(ev);
+      if (typeof root.gtag === 'function') { try { root.gtag('event', name, clean); } catch (e2) { /* abaikan */ } }
+      if (typeof root.plausible === 'function') { try { root.plausible(name, { props: clean }); } catch (e3) { /* abaikan */ } }
+      return ev;
+    } catch (e) {
+      return null;
+    }
+  }
 
   // ---------- PII masking (deterministik, 100% di browser) ----------
   function maskBasicPII(text) {
@@ -120,6 +142,7 @@
     var card = root.document.getElementById('teaser-result-card');
     var body = root.document.getElementById('teaser-result-body');
     var text = getTextareaValue();
+    trackEvent('teaser_started', { source: 'analyzer' });
     return postJson('/api/kt/preview-contract', { text: text }).then(function (data) {
       var flags = (data && data.redFlagsPreview || []).slice(0, 3);
       var html = '<p><strong>Jenis kontrak:</strong> ' + (data.contractType || '—') + '</p>' +
@@ -160,10 +183,7 @@
     var text = getTextareaValue();
     return postJson('/api/kt/analyze-contract', { text: text, licenseCode: code }, { 'X-License-Code': code })
       .then(function (data) {
-        body.innerHTML = '<p><strong>Skor:</strong> ' + (data.safetyScore != null ? data.safetyScore : '—') + '</p>' +
-          '<p>' + (data.summary || 'Analisis penuh selesai.') + '</p>';
-        card.hidden = false;
-        updateQuotaBadge(data.remainingQuota);
+        renderProReport(data);
         return data;
       }).catch(function (err) {
         body.innerHTML = '<p>Analisis Pro belum tersedia atau jaringan bermasalah (' +
@@ -177,12 +197,187 @@
     var badge = root.document.getElementById('license-quota-badge');
     if (!badge) return;
     if (n != null) {
-      badge.textContent = 'Sisa kuota: ' + n;
+      badge.textContent = 'Sisa kuota Pro: ' + n;
       badge.hidden = false;
     }
   }
 
-  // ---------- Wiring DOM (aman: tidak menyimpan teks ke storage) ----------
+  // ---------- KT-007: startMidtransCheckout (Snap, email required) ----------
+  function isValidBuyerEmail(email) {
+    return typeof email === 'string' && EMAIL_RE.test(email.trim());
+  }
+
+  function startMidtransCheckout() {
+    var emailInput = root.document.getElementById('input-buyer-email');
+    var badge = root.document.getElementById('license-quota-badge');
+    var email = emailInput ? (emailInput.value || '').trim() : '';
+    if (!isValidBuyerEmail(email)) {
+      if (badge) {
+        badge.textContent = 'Masukkan email yang benar untuk pengiriman kode lisensi Pro.';
+        badge.hidden = false;
+      }
+      return Promise.resolve(null);
+    }
+    trackEvent('checkout_clicked', { source: 'paywall' });
+    return postJson('/api/kt/checkout', { email: email }).then(function (data) {
+      var token = data && (data.token || (data.data && data.data.token));
+      var redirect = data && (data.redirectUrl || (data.data && data.data.redirect_url));
+      if (token && root.snap && typeof root.snap.pay === 'function') {
+        root.snap.pay(token);
+      } else if (redirect) {
+        root.location.href = redirect;
+      }
+      return data;
+    }).catch(function (err) {
+      if (badge) {
+        badge.textContent = 'Pembayaran belum tersedia atau jaringan bermasalah (' +
+          (err && err.message ? err.message : 'error') + '). Coba lagi nanti, ya.';
+        badge.hidden = false;
+      }
+      return null;
+    });
+  }
+
+  // ---------- KT-007: activateLicenseCode (validasi + status + badge kuota) ----------
+  function activateLicenseCode(code) {
+    var normalized = String(code == null ? '' : code).trim().toUpperCase();
+    var badge = root.document.getElementById('license-quota-badge');
+    if (!LICENSE_RE.test(normalized)) {
+      if (badge) {
+        badge.textContent = 'Format kode lisensi tidak valid (KT-XXXX-XXXX).';
+        badge.hidden = false;
+      }
+      trackEvent('license_activated', { valid: false });
+      return Promise.resolve({ valid: false });
+    }
+    return postJson('/api/kt/license-status', { licenseCode: normalized }).then(function (data) {
+      if (!data || !data.valid) {
+        if (badge) {
+          badge.textContent = 'Kode lisensi tidak dikenal atau sudah tidak aktif.';
+          badge.hidden = false;
+        }
+        trackEvent('license_activated', { valid: false });
+        return { valid: false };
+      }
+      try { LS.setItem(LICENSE_STORAGE_KEY, normalized); } catch (e) { /* private mode */ }
+      var remaining = data.quotaRemaining != null ? data.quotaRemaining : data.quota;
+      updateQuotaBadge(remaining);
+      if (badge && remaining != null) {
+        badge.textContent = 'Lisensi ' + normalized + ' aktif \\u2014 Sisa kuota Pro: ' + remaining;
+        badge.hidden = false;
+      }
+      trackEvent('license_activated', { valid: true, remaining: remaining });
+      return { valid: true, quotaRemaining: remaining };
+    }).catch(function (err) {
+      if (badge) {
+        badge.textContent = 'Gagal memeriksa lisensi (' + (err && err.message ? err.message : 'error') + ').';
+        badge.hidden = false;
+      }
+      trackEvent('license_activated', { valid: false });
+      return { valid: false };
+    });
+  }
+
+  function syncStoredLicenseQuota() {
+    var stored = getStoredLicense();
+    if (stored && LICENSE_RE.test(stored)) {
+      var codeInput = root.document.getElementById('input-license-code');
+      if (codeInput && !codeInput.value) codeInput.value = stored;
+      return activateLicenseCode(stored);
+    }
+    return Promise.resolve(null);
+  }
+
+  // ---------- KT-007: renderProReport + printProReport ----------
+  function copyScriptToClipboard(text, btn) {
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = 'Tersalin \u2713';
+      setTimeout(function () { btn.textContent = old; }, 2000);
+    };
+    var fallback = function () {
+      var ta = root.document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      root.document.body.appendChild(ta);
+      ta.select();
+      try { root.document.execCommand('copy'); } catch (e) { /* diabaikan */ }
+      root.document.body.removeChild(ta);
+      done();
+    };
+    if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
+      root.navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function printProReport() {
+    try { root.print(); } catch (e) { /* abaikan */ }
+  }
+
+  function renderProReport(data) {
+    var card = root.document.getElementById('pro-result-card');
+    var body = root.document.getElementById('pro-result-body');
+    if (!card || !body || !data || typeof data !== 'object') return null;
+    var analysis = data.analysis && typeof data.analysis === 'object' ? data.analysis : data;
+    var html = '';
+    html += '<p><strong>Jenis kontrak:</strong> ' + esc(analysis.contractType || '—') + '</p>';
+    html += '<p><strong>Skor keamanan:</strong> ' + (analysis.safetyScore != null ? esc(analysis.safetyScore) : '—') +
+      ' — Tingkat risiko: <strong>' + esc(analysis.riskLevel || '—') + '</strong></p>';
+    if (analysis.summary) html += '<p>' + esc(analysis.summary) + '</p>';
+
+    var flags = analysis.redFlags || [];
+    if (flags.length) {
+      html += '<h3>Red Flag Klausul</h3><ul>';
+      flags.forEach(function (f) {
+        var title = typeof f === 'string' ? f : (f.title || f.clause || 'Temuan');
+        var expl = typeof f === 'string' ? '' : (f.explanation || f.detail || '');
+        var legal = typeof f === 'string' ? '' : (f.legalBasis || '');
+        html += '<li><strong>' + esc(title) + '</strong>' +
+          (legal ? ' <em>(' + esc(legal) + ')</em>' : '') +
+          (expl ? '<br>' + esc(expl) : '') + '</li>';
+      });
+      html += '</ul>';
+    }
+
+    var scripts = analysis.hrScripts || [];
+    if (scripts.length) {
+      html += '<h3>Skrip Revisi siap kirim ke HR</h3>';
+      scripts.forEach(function (s, i) {
+        var label = s.title || ('Skrip ' + (i + 1));
+        var text = s.text || s.script || s.body || '';
+        var btnId = 'btn-copy-script-' + (i + 1);
+        html += '<div class="hr-script-block"><strong>' + esc(label) + '</strong>' +
+          '<pre class="hr-script-text">' + esc(text) + '</pre>' +
+          '<button type="button" class="btn-secondary btn-copy-script" id="' + btnId + '"' +
+          ' data-script="' + esc(text) + '">Salin Skrip ' + (i + 1) + '</button></div>';
+      });
+    }
+
+    html += '<p class="pro-disclaimer">Hasil analisis bersifat edukatif berdasarkan PP 35/2021 &amp; UU Ketenagakerjaan — bukan nasihat hukum resmi.</p>';
+    html += '<button type="button" class="btn-secondary" id="btn-print-report">Cetak / Simpan PDF Laporan</button>';
+    body.innerHTML = html;
+
+    Array.prototype.forEach.call(body.querySelectorAll('.btn-copy-script'), function (btn) {
+      btn.addEventListener('click', function () { copyScriptToClipboard(btn.getAttribute('data-script') || '', btn); });
+    });
+    var printBtn = root.document.getElementById('btn-print-report');
+    if (printBtn) printBtn.addEventListener('click', printProReport);
+
+    var remaining = data.quotaRemaining != null ? data.quotaRemaining :
+      (data.remainingQuota != null ? data.remainingQuota : null);
+    updateQuotaBadge(remaining);
+    card.hidden = false;
+    return analysis;
+  }
   function updateGateState() {
     var cb = root.document.getElementById('checkbox-pdp-consent');
     var ta = root.document.getElementById('textarea-contract-text');
@@ -239,22 +434,10 @@
     }
     d.getElementById('btn-activate-license').addEventListener('click', function () {
       var codeInput = d.getElementById('input-license-code');
-      var code = (codeInput.value || '').trim();
-      var badge = d.getElementById('license-quota-badge');
-      if (LICENSE_RE.test(code)) {
-        try { LS.setItem(LICENSE_STORAGE_KEY, code); } catch (e) { /* abaikan */ }
-        badge.textContent = 'Lisensi aktif: ' + code;
-        badge.hidden = false;
-      } else {
-        badge.textContent = 'Format kode lisensi tidak valid (KT-XXXX-XXXX).';
-        badge.hidden = false;
-      }
+      activateLicenseCode(codeInput ? codeInput.value : '');
     });
-    d.getElementById('btn-buy-pro').addEventListener('click', function () {
-      var badge = d.getElementById('license-quota-badge');
-      badge.textContent = 'Pembayaran Rp\u00A029.000 segera hadir — hubungi kami untuk akses awal.';
-      badge.hidden = false;
-    });
+    d.getElementById('btn-buy-pro').addEventListener('click', startMidtransCheckout);
+    syncStoredLicenseQuota();
 
     updateGateState();
   }
@@ -271,8 +454,16 @@
     API_BASE: API_BASE,
     LICENSE_STORAGE_KEY: LICENSE_STORAGE_KEY,
     LICENSE_RE: LICENSE_RE,
+    EMAIL_RE: EMAIL_RE,
+    trackEvent: trackEvent,
     maskBasicPII: maskBasicPII,
     extractPdfTextClientSide: extractPdfTextClientSide,
+    isValidBuyerEmail: isValidBuyerEmail,
+    startMidtransCheckout: startMidtransCheckout,
+    activateLicenseCode: activateLicenseCode,
+    syncStoredLicenseQuota: syncStoredLicenseQuota,
+    renderProReport: renderProReport,
+    printProReport: printProReport,
     runFreeTeaser: runFreeTeaser,
     runProAnalysis: runProAnalysis,
     updateGateState: updateGateState,
