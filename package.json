@@ -1,0 +1,14 @@
+{
+  "name": "kontrakkita-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KontrakCVKita (kontrak.cvkita.id) - Audit Red Flag Kontrak Kerja PKWT/PKWTT, Penalti & NDA (PP 35/2021) + AI Bedah Kontrak",
+  "scripts": {
+    "test": "playwright test",
+    "test:unit": "vitest run"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "vitest": "^4.0.13"
+  }
+}

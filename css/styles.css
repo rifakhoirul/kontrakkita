@@ -1,0 +1,335 @@
+/* KontrakCVKita Design System (KT-001) - Mobile-First Legal-Tech UI v1.0
+   Palet #1D4ED8, Plus Jakarta Sans + JetBrains Mono, tap target >=44px,
+   zero horizontal overflow di 375px. Tanpa Tailwind/Bootstrap CDN. UTF-8 murni. */
+
+:root {
+  --color-primary: #1D4ED8;
+  --color-primary-hover: #1E40AF;
+  --color-primary-soft: #EFF6FF;
+  --color-primary-border: #BFDBFE;
+  --color-bg: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-border: #E2E8F0;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-success: #059669;
+  --color-success-soft: #ECFDF5;
+  --color-warning: #D97706;
+  --color-warning-soft: #FFFBEB;
+  --color-danger: #DC2626;
+  --color-danger-soft: #FEF2F2;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============ Header & Nav (DS §6.1) ============ */
+#app-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-text {
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--color-primary);
+  letter-spacing: -0.3px;
+}
+
+.badge-regulasi {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+.app-nav {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+a.nav-link {
+  flex: 1 1 auto;
+  min-height: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+a.nav-link.active {
+  background: var(--color-primary);
+  color: #FFFFFF;
+  border-color: var(--color-primary);
+}
+
+a.nav-link:hover:not(.active) { background: var(--color-primary-soft); color: var(--color-primary); }
+
+/* ============ Layout (DS §1) ============ */
+#main-container {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  #main-container { padding: 24px; }
+  #app-header { padding: 14px 24px; }
+  .app-nav { width: auto; margin-top: 0; margin-left: auto; }
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+@media (min-width: 640px) { .card { padding: 24px; } }
+
+h1 { font-size: 22px; font-weight: 800; line-height: 1.3; letter-spacing: -0.4px; }
+h2 { font-size: 17px; font-weight: 700; }
+h3 { font-size: 15px; font-weight: 600; }
+p.sub { color: var(--color-text-secondary); font-size: 14px; }
+
+/* Hero card (DS §6.3) */
+.hero-card {
+  background: var(--color-primary-soft);
+  border: 1px solid var(--color-primary-border);
+}
+
+/* ============ Form (DS §5) ============ */
+.form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+
+.form-field label { font-weight: 600; font-size: 13px; color: var(--color-text-primary); }
+
+input, select {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font-size: 15px;
+  font-family: inherit;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  width: 100%;
+}
+
+button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+button.btn-primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}
+button.btn-primary:hover { background: var(--color-primary-hover); }
+
+/* Checkbox wrapper: visual 22px, hit-area >= 44px (DS §5) */
+.checkbox-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.checkbox-wrapper input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  accent-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+/* Mode switcher (DS §6.2) */
+.mode-switcher {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.mode-switcher button {
+  flex: 1 1 50%;
+  border-radius: 10px;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+}
+.mode-switcher button.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+/* ============ Anti-Wrap Nominal Rupiah (DS §4) ============ */
+.money-value {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.money-large {
+  font-size: clamp(18px, 5.6vw, 24px);
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.breakdown-row:last-child { border-bottom: none; }
+.breakdown-row .label {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: break-word;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+/* ============ Red Flag List (DS §6.4) ============ */
+.redflag-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.redflag-item {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 12px;
+  background: var(--color-surface);
+}
+.redflag-item .rf-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill {
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+.pill-HIGH { background: var(--color-danger-soft); color: var(--color-danger); }
+.pill-MEDIUM { background: var(--color-warning-soft); color: var(--color-warning); }
+.pill-INFO { background: var(--color-primary-soft); color: var(--color-primary); }
+.pill-AMAN { background: var(--color-success-soft); color: var(--color-success); }
+.pill-REVISI { background: var(--color-warning-soft); color: var(--color-warning); }
+.pill-TINGGI { background: var(--color-danger-soft); color: var(--color-danger); }
+.rf-pasal { font-size: 12px; color: var(--color-text-secondary); margin-top: 6px; }
+
+/* ============ Dropzone PDF (DS §6.6) ============ */
+#pdf-dropzone {
+  min-height: 120px;
+  border: 2px dashed var(--color-primary);
+  border-radius: 12px;
+  background: var(--color-primary-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 16px;
+  text-align: center;
+}
+
+/* ============ Notices privasi terpisah (DS §6.8) ============ */
+#privacy-local-notice {
+  background: var(--color-success-soft);
+  border: 1px solid #A7F3D0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #065F46;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#privacy-ai-notice {
+  background: var(--color-warning-soft);
+  border: 1px solid #FDE68A;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #92400E;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ============ Paywall (DS §6.7) ============ */
+#paywall-card { border-color: var(--color-primary-border); }
+.price-line { display: flex; align-items: baseline; gap: 8px; margin: 10px 0; }
+.benefit-list { margin: 10px 0 14px 18px; color: var(--color-text-secondary); font-size: 14px; }
+.benefit-list li { margin-bottom: 6px; }
+
+/* ============ Footer (DS §6.8) ============ */
+#app-footer {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+#app-footer .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 8px; }
+#app-footer a { color: var(--color-primary); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+#app-footer a:hover { text-decoration: underline; }
+
+/* ============ Aksesibilitas (DS §5) ============ */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Konten legal */
+.legal-content h2 { margin: 18px 0 8px; }
+.legal-content p, .legal-content li { color: var(--color-text-secondary); font-size: 14px; margin-bottom: 8px; }
+.legal-content ul { margin-left: 18px; }

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KontrakCVKita — Cek Risiko Kontrak Kerja PKWT/PKWTT</title>
+  <meta name="description" content="Cek risiko kontrak kerja, simulasi penalti resign & kompensasi PKWT berdasarkan PP 35/2021. 100% diproses di browser.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=1">
+</head>
+<body>
+  <header id="app-header">
+    <span class="logo-text">KontrakCVKita</span>
+    <span class="badge-regulasi">PP 35/2021</span>
+    <nav class="app-nav" aria-label="Navigasi utama">
+      <a href="index.html" id="nav-checker" class="nav-link active">Cek Kontrak</a>
+      <a href="contract-analyzer.html" id="nav-analyzer" class="nav-link">AI Bedah PDF</a>
+    </nav>
+  </header>
+
+  <main id="main-container">
+    <section class="card hero-card">
+      <h1>Cek Risiko Kontrak Kerja Sebelum Kamu Tanda Tangan</h1>
+      <p class="sub">Deteksi red flag klausul PKWT/PKWTT, simulasi penalti resign, dan kompensasi berdasarkan PP 35/2021 &amp; UU 13/2003. Semua kalkulasi berjalan lokal di browser kamu.</p>
+    </section>
+
+    <section class="card">
+      <h2>Form Cek Kontrak</h2>
+      <p class="sub">Fitur simulasi penuh akan hadir di pembaruan berikutnya. Kerangka halaman sudah siap.</p>
+      <div class="mode-switcher" role="tablist" aria-label="Jenis kontrak">
+        <button type="button" id="mode-pkwt" class="active">PKWT</button>
+        <button type="button" id="mode-pkwtt">PKWTT</button>
+      </div>
+      <div class="form-field">
+        <label for="input-gaji">Gaji Pokok + Tunjangan Tetap (Rp)</label>
+        <input type="text" id="input-gaji" inputmode="numeric" placeholder="Contoh: 6500000">
+      </div>
+    </section>
+  </main>
+
+  <footer id="app-footer">
+    <div id="privacy-local-notice" role="note">
+      <strong>100% Diproses di Browser Anda.</strong>
+      <span>Tidak ada data yang dikirim ke server. Kalkulator dan pemindaian risiko berjalan sepenuhnya lokal di perangkat kamu.</span>
+    </div>
+    <div class="footer-links">
+      <a href="privacy.html">Privasi (UU PDP)</a>
+      <a href="terms.html">Ketentuan</a>
+      <a href="disclaimer.html">Disclaimer Hukum</a>
+    </div>
+    <div class="footer-links">
+      <a href="https://gaji.cvkita.id">GajiCVKita</a>
+      <a href="https://pesangon.cvkita.id">PesangonCVKita</a>
+      <a href="https://cvkita.id">CVKita.id</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KontrakCVKita — AI Bedah Kontrak PDF</title>
+  <meta name="description" content="Unggah PDF kontrak kerja, AI membedah red flag klausul dan menyusun skrip revisi untuk HR. Teks tidak disimpan di server.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=1">
+</head>
+<body>
+  <header id="app-header">
+    <span class="logo-text">KontrakCVKita</span>
+    <span class="badge-regulasi">PP 35/2021</span>
+    <nav class="app-nav" aria-label="Navigasi utama">
+      <a href="index.html" id="nav-checker" class="nav-link">Cek Kontrak</a>
+      <a href="contract-analyzer.html" id="nav-analyzer" class="nav-link active">AI Bedah PDF</a>
+    </nav>
+  </header>
+
+  <main id="main-container">
+    <section class="card hero-card">
+      <h1>AI Bedah Kontrak PDF</h1>
+      <p class="sub">Unggah draft kontrak kerja (maks 5 MB). PDF dibaca 100% lokal di browser dengan PDF.js — tanpa upload berkas biner.</p>
+    </section>
+
+    <section class="card">
+      <div id="pdf-dropzone">
+        <strong>Letakkan PDF kontrak kerja di sini</strong>
+        <span class="sub">atau klik untuk memilih berkas (maks 5 MB)</span>
+        <input type="file" id="input-pdf" accept="application/pdf" aria-label="Pilih berkas PDF kontrak">
+      </div>
+      <div class="form-field" style="margin-top: 14px;">
+        <label for="input-context">Konteks singkat (min. 30 karakter)</label>
+        <input type="text" id="input-context" placeholder="Contoh: fresh graduate, diwajibkan ikatan dinas 2 tahun">
+      </div>
+      <label class="checkbox-wrapper" for="input-pdp-consent">
+        <input type="checkbox" id="input-pdp-consent">
+        <span>Saya setuju teks kontrak diproses AI sesuai UU PDP dan telah menyamarkan data pribadi (NIK, email, nomor HP, NPWP).</span>
+      </label>
+      <button type="button" class="btn-primary" id="btn-analyze" disabled>Ajak AI Bedah Kontrak</button>
+    </section>
+  </main>
+
+  <footer id="app-footer">
+    <div id="privacy-ai-notice" role="note">
+      <strong>Teks Dikirim Terenkripsi Sesaat &amp; Tidak Disimpan.</strong>
+      <span>Teks kontrak dikirim terenkripsi ke engine AI untuk dianalisis dan tidak disimpan di server atau database. Imbauan: samarkan dulu NIK, nama, dan nama perusahaan sebelum mengirim.</span>
+    </div>
+    <div class="footer-links">
+      <a href="privacy.html">Privasi (UU PDP)</a>
+      <a href="terms.html">Ketentuan</a>
+      <a href="disclaimer.html">Disclaimer Hukum</a>
+    </div>
+    <div class="footer-links">
+      <a href="https://gaji.cvkita.id">GajiCVKita</a>
+      <a href="https://pesangon.cvkita.id">PesangonCVKita</a>
+      <a href="https://cvkita.id">CVKita.id</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KontrakCVKita — Kebijakan Privasi (UU PDP)</title>
+  <meta name="description" content="Kebijakan privasi KontrakCVKita sesuai UU Perlindungan Data Pribadi (UU PDP).">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=1">
+</head>
+<body>
+  <header id="app-header">
+    <span class="logo-text">KontrakCVKita</span>
+    <span class="badge-regulasi">PP 35/2021</span>
+    <nav class="app-nav" aria-label="Navigasi utama">
+      <a href="index.html" id="nav-checker" class="nav-link">Cek Kontrak</a>
+      <a href="contract-analyzer.html" id="nav-analyzer" class="nav-link">AI Bedah PDF</a>
+    </nav>
+  </header>
+
+  <main id="main-container">
+    <div class="card legal-content">
+      <h1>Kebijakan Privasi (UU PDP)</h1>
+      <p>KontrakCVKita memproses data pribadi pengguna sesuai prinsip UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP). Kebijakan ini memisahkan dua jalur pemrosesan data yang berbeda.</p>
+
+      <h2>1. Kalkulator Lokal (Cek Risiko Kontrak)</h2>
+      <p>Seluruh input pada halaman Cek Risiko Kontrak (gaji, durasi kontrak, klausul) diproses <strong>100% di dalam browser</strong> pengguna. Tidak ada angka atau teks yang dikirim ke server kami. Data opsional disimpan hanya di <em>localStorage</em> perangkat kamu dan bisa dihapus kapan saja lewat tombol reset.</p>
+
+      <h2>2. AI Bedah Kontrak PDF</h2>
+      <p>Berbeda dengan kalkulator lokal, fitur AI Bedah Kontrak mengirim <strong>teks ekstraksi PDF</strong> (bukan berkas biner) ke engine AI untuk dianalisis secara sesaat:</p>
+      <ul>
+        <li>Teks dikirim terenkripsi (HTTPS) dan <strong>tidak disimpan</strong> di server maupun database kami setelah analisis selesai.</li>
+        <li>Kami menyediakan fitur penyamaran otomatis (masking) untuk NIK, alamat email, nomor telepon, dan NPWP sebelum pengiriman.</li>
+        <li>Pengguna wajib memberikan persetujuan eksplisit (checkbox UU PDP) sebelum analisis dapat dijalankan.</li>
+      </ul>
+
+      <h2>3. Data Pembayaran</h2>
+      <p>Pembayaran diproses oleh penyedia pembayaran (Midtrans). Kami hanya menyimpan email, kode lisensi, dan sisa kuota analisis — tidak pernah menyimpan data kartu/kantor pembayaran.</p>
+
+      <h2>4. Hak Pengguna</h2>
+      <p>Sesuai UU PDP, kamu berhak mengakses, memperbaiki, dan menghapus data pribadimu. Hubungi kami melalui halaman kontak di CVKita.id untuk menjalankan hak tersebut.</p>
+    </div>
+  </main>
+
+  <footer id="app-footer">
+    <div class="footer-links">
+      <a href="privacy.html">Privasi (UU PDP)</a>
+      <a href="terms.html">Ketentuan</a>
+      <a href="disclaimer.html">Disclaimer Hukum</a>
+    </div>
+    <div class="footer-links">
+      <a href="https://gaji.cvkita.id">GajiCVKita</a>
+      <a href="https://pesangon.cvkita.id">PesangonCVKita</a>
+      <a href="https://cvkita.id">CVKita.id</a>
+    </div>
+  </footer>
+</body>
+</html>
