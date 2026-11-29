@@ -63,11 +63,11 @@ let calls = [];
 function mockFetch(root, paths) {
   root.fetch = (url, opts) => {
     const p = String(url).replace(/^https:\/\/api\.cvkita\.id/, '');
-    calls.push({ p, body: JSON.parse(opts.body) });
-    if (p === '/api/kt/checkout') {
+    calls.push({ p, body: opts && opts.body ? JSON.parse(opts.body) : null });
+    if (p.startsWith('/api/kt/checkout')) {
       return Promise.resolve({ ok: true, json: () => Promise.resolve({ token: 'SNAP-TOKEN-123' }) });
     }
-    if (p === '/api/kt/license-status') {
+    if (p.startsWith('/api/kt/license-status')) {
       return Promise.resolve({
         ok: true,
         json: () => Promise.resolve({ valid: root.__licenseValid, quotaRemaining: root.__quotaRemaining }),
@@ -173,8 +173,7 @@ describe('KT-007 activateLicenseCode', () => {
     const out = await api.activateLicenseCode('KT-AB12-CD34');
     expect(out.valid).toBe(true);
     expect(calls.length).toBe(1);
-    expect(calls[0].p).toBe('/api/kt/license-status');
-    expect(calls[0].body.licenseCode).toBe('KT-AB12-CD34');
+    expect(calls[0].p).toBe('/api/kt/license-status?code=KT-AB12-CD34');
     expect(root.__store['kt_license_code_v1']).toBe('KT-AB12-CD34');
     expect(root.__els['license-quota-badge'].textContent).toContain('Sisa kuota Pro: 4');
     expect(root.__ktEvents.some((e) => e.event === 'license_activated' && e.props.valid === true)).toBe(true);

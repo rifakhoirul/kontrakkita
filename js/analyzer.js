@@ -250,7 +250,10 @@
       trackEvent('license_activated', { valid: false });
       return Promise.resolve({ valid: false });
     }
-    return postJson('/api/kt/license-status', { licenseCode: normalized }).then(function (data) {
+    return root.fetch(API_BASE + '/api/kt/license-status?code=' + encodeURIComponent(normalized)).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
       if (!data || !data.valid) {
         if (badge) {
           badge.textContent = 'Kode lisensi tidak dikenal atau sudah tidak aktif.';

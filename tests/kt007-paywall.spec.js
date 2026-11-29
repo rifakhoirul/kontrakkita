@@ -42,7 +42,7 @@ async function mockApis(page) {
     body: JSON.stringify({ token: 'SNAP-TEST-TOKEN' }),
   }));
   // License status → valid, sisa 4
-  await page.route('**/api/kt/license-status', (route) => route.fulfill({
+  await page.route('**/api/kt/license-status*', (route) => route.fulfill({
     contentType: 'application/json',
     body: JSON.stringify({ valid: true, quotaRemaining: 4 }),
   }));
